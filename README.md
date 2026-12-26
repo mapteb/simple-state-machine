@@ -87,6 +87,11 @@ curl -X PUT "http://localhost:8080/api/orders/607b8d29-18d6-4f41-966e-7c26484a74
 
 << This API returns PAYMENTSUCCESS response >>
 ```
+### H2 DB table ORDER_STATE querying
+
+```
+http://localhost:8080/h2-console/login.jsp
+```
 
 ### Also See
 
