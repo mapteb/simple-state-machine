@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import rnd.statemachine.orderworkflow.OrderWorkflowManager;
-import rnd.statemachine.orderworkflow.data.OrderWorkflowDB;
+import rnd.statemachine.orderworkflow.repository.OrderStateEntityRepository;
 import rnd.statemachine.web.controller.MockData;
 import rnd.statemachine.web.error.OrderWorkflowException;
 
@@ -22,7 +22,7 @@ public class OrderWorkflowManagerTest {
     private OrderWorkflowManager orderWorkflowManager;
 
     @Autowired
-    private OrderWorkflowDB orderWorkflowDB;
+    private OrderStateEntityRepository orderStateEntityRepository;
     
     @Test
     void withInitStateUnknown_whenCheckout_thenAssertFinalStateIsPaymentPending() {
@@ -31,7 +31,8 @@ public class OrderWorkflowManagerTest {
         orderEvent.setWorkflowEventType(OrderEventType.CHECKOUT);
         orderEvent.setWorkflowData(data);
         orderWorkflowManager.process(orderEvent);        
-        assertThat(orderWorkflowDB.getCurrentState(data.getOrderId())).isEqualTo(OrderState.PAYMENTPENDING);
+        assertThat(orderStateEntityRepository.findFirstByOrderIdOrderByCreatedAtDescIdDesc(data.getOrderId()))
+                .hasValueSatisfying(entity -> assertThat(entity.getState()).isEqualTo(OrderState.PAYMENTPENDING));
     }
 
     @Test
@@ -47,7 +48,8 @@ public class OrderWorkflowManagerTest {
         orderEvent.setWorkflowData(data);
         assertThatThrownBy(() -> orderWorkflowManager.process(orderEvent))
                 .isInstanceOf(OrderWorkflowException.class);
-        assertThat(orderWorkflowDB.getCurrentState(data.getOrderId())).isEqualTo(OrderState.PAYMENTPENDING);
+        assertThat(orderStateEntityRepository.findFirstByOrderIdOrderByCreatedAtDescIdDesc(data.getOrderId()))
+                .hasValueSatisfying(entity -> assertThat(entity.getState()).isEqualTo(OrderState.PAYMENTPENDING));
     }  
     
     @Test
@@ -62,6 +64,9 @@ public class OrderWorkflowManagerTest {
         data.setPayment(2.0d);
         orderEvent.setWorkflowData(data);
         orderWorkflowManager.process(orderEvent);
-        assertThat(orderWorkflowDB.getCurrentState(data.getOrderId())).isEqualTo(OrderState.PAYMENTSUCCESS);
+        var history = orderStateEntityRepository.findAllByOrderIdOrderByCreatedAtAscIdAsc(data.getOrderId());
+        assertThat(history).extracting(entity -> entity.getState())
+                .containsExactly(OrderState.PAYMENTPENDING, OrderState.PAYMENTSUCCESS);
+        assertThat(history).allSatisfy(entity -> assertThat(entity.getCreatedAt()).isNotNull());
     }     
 }

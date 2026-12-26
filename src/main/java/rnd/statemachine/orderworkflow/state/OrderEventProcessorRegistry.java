@@ -1,6 +1,7 @@
 package rnd.statemachine.orderworkflow.state;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -10,7 +11,7 @@ import rnd.statemachine.core.WorkflowEvent;
 import rnd.statemachine.core.WorkflowEventProcessorRegistry;
 import rnd.statemachine.core.WorkflowEventType;
 import rnd.statemachine.core.WorkflowProcessor;
-import rnd.statemachine.orderworkflow.data.OrderWorkflowDB;
+import rnd.statemachine.orderworkflow.repository.OrderStateEntityRepository;
 import rnd.statemachine.orderworkflow.processor.CheckoutProcessor;
 import rnd.statemachine.orderworkflow.processor.PaymentProcessor;
 import rnd.statemachine.web.error.OrderWorkflowException;
@@ -27,7 +28,7 @@ public class OrderEventProcessorRegistry implements WorkflowEventProcessorRegist
 
     private final CheckoutProcessor orderProcessor;
     private final PaymentProcessor paymentProcessor;
-    private final OrderWorkflowDB orderWorkflowDB;
+    private final OrderStateEntityRepository orderStateEntityRepository;
 
     @Override
     public List<WorkflowState> requiredWorkflowStates(WorkflowEventType eventType) {
@@ -42,7 +43,7 @@ public class OrderEventProcessorRegistry implements WorkflowEventProcessorRegist
     @Override
     public WorkflowProcessor getNextProcessor(WorkflowEvent event) {
         if(!requiredWorkflowStates(event.getwWorkflowEventType()).contains(
-            orderWorkflowDB.getCurrentState(((OrderData)(event.getWorkflowData())).getOrderId())
+            getCurrentState(((OrderData)(event.getWorkflowData())).getOrderId())
             )) {
             throw new OrderWorkflowException("Unknown event state");
         }
@@ -51,6 +52,15 @@ public class OrderEventProcessorRegistry implements WorkflowEventProcessorRegist
             case PAY -> paymentProcessor;        
             default -> null;
         };
+    }
+
+    private OrderState getCurrentState(UUID orderId) {
+        if (orderId == null) {
+            return OrderState.UNKNOWN;
+        }
+        return orderStateEntityRepository.findFirstByOrderIdOrderByCreatedAtDescIdDesc(orderId)
+            .map(entity -> entity.getState())
+            .orElse(OrderState.UNKNOWN);
     }
 
     @Override
