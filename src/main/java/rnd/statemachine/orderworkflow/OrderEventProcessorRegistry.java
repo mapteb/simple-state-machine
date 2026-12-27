@@ -1,4 +1,4 @@
-package rnd.statemachine.orderworkflow.state;
+package rnd.statemachine.orderworkflow;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,6 +12,8 @@ import rnd.statemachine.core.WorkflowEventProcessorRegistry;
 import rnd.statemachine.core.WorkflowEventType;
 import rnd.statemachine.core.WorkflowProcessor;
 import rnd.statemachine.orderworkflow.repository.OrderStateEntityRepository;
+import rnd.statemachine.orderworkflow.state.OrderData;
+import rnd.statemachine.orderworkflow.state.OrderEventType;
 import rnd.statemachine.orderworkflow.processor.CheckoutProcessor;
 import rnd.statemachine.orderworkflow.processor.PaymentProcessor;
 import rnd.statemachine.web.error.OrderWorkflowException;

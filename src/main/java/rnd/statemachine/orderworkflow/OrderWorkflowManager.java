@@ -11,8 +11,6 @@ import rnd.statemachine.core.WorkflowEvent;
 import rnd.statemachine.core.WorkflowManager;
 import rnd.statemachine.orderworkflow.entity.OrderStateEntity;
 import rnd.statemachine.orderworkflow.repository.OrderStateEntityRepository;
-import rnd.statemachine.orderworkflow.state.OrderEventProcessorRegistry;
-import rnd.statemachine.orderworkflow.state.OrderState;
 import rnd.statemachine.orderworkflow.state.OrderEvent;
 import rnd.statemachine.orderworkflow.state.OrderData;
 

@@ -1,4 +1,4 @@
-package rnd.statemachine.orderworkflow.state;
+package rnd.statemachine.orderworkflow;
 
 import rnd.statemachine.core.WorkflowState;
 

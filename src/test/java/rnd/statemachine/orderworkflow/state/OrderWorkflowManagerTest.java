@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import rnd.statemachine.orderworkflow.OrderState;
 import rnd.statemachine.orderworkflow.OrderWorkflowManager;
 import rnd.statemachine.orderworkflow.repository.OrderStateEntityRepository;
 import rnd.statemachine.web.controller.MockData;

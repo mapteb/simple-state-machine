@@ -11,7 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import rnd.statemachine.orderworkflow.state.OrderState;
+import rnd.statemachine.orderworkflow.OrderState;
 
 @Entity
 @Table(name = "order_state")
